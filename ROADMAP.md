@@ -1,5 +1,12 @@
 # Roadmap
 
+## Next up (2026-12-12)
+1. Phase 2: freeform window launch, then split-screen launch.
+2. Fleet theme: VictorLaunch already pins this package; verify the theme on a device.
+3. Root module flash test on Magisk, KernelSU and APatch.
+
+See ARCHITECTURE.md for the current shape. Victorious Framework.
+
 ## Phase 1 — MVP (this scaffold)
 - [x] Foreground service drawing a bottom overlay taskbar
 - [x] Consent screens for overlay and usage access
@@ -35,5 +42,6 @@
 
 ## Fleet theme
 - [x] Read-only FleetThemeClient (provider query, observer, change broadcast, package+cert pin, neon fallback)
-- [ ] Get VictorTaskbar added to VictorLaunch FleetPins.KNOWN and verify on a device
+- [x] VictorTaskbar is pinned in VictorLaunch (`FleetThemeConsumers.TASKBAR`)
+- [ ] Verify the fleet theme on a device
 - [ ] Release-cert pin once release signing exists
