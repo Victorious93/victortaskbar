@@ -24,6 +24,7 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.victorious.taskbar.MainActivity
 import com.victorious.taskbar.Permissions
+import com.victorious.taskbar.audio.HeadsetMonitor
 import com.victorious.taskbar.data.AppEntry
 import com.victorious.taskbar.data.AppRepository
 import com.victorious.taskbar.data.PinnedAppsStore
@@ -48,6 +49,7 @@ class TaskbarService : LifecycleService(), SavedStateRegistryOwner {
         super.onCreate()
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         FleetThemeClient.start(this)
+        HeadsetMonitor.start(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -133,6 +135,7 @@ class TaskbarService : LifecycleService(), SavedStateRegistryOwner {
     override fun onDestroy() {
         view?.let { wm.removeView(it) }
         view = null
+        HeadsetMonitor.stop()
         super.onDestroy()
     }
 

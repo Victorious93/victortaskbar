@@ -11,7 +11,8 @@ MainActivity ── consent screens (overlay, usage access) ──▶ starts Tas
 TaskbarService (foreground, specialUse) ── WindowManager overlay ──▶ TaskbarUi (Compose)
     ├─ AppRepository: launchable apps (QUERY_ALL_PACKAGES), recents (UsageStatsManager)
     ├─ PinnedAppsStore: DataStore
-    └─ FleetThemeClient: VictorLaunch provider, neon fallback
+    ├─ FleetThemeClient: VictorLaunch provider, neon fallback
+    └─ audio/HeadsetMonitor: AudioDeviceCallback (no permission) ──▶ tray headset indicator
 ```
 
 ## 2. Surfaces
@@ -21,6 +22,10 @@ TaskbarService (foreground, specialUse) ── WindowManager overlay ──▶ T
 - `TaskbarService` is a `specialUse` foreground service, not exported.
 - Permissions: `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, `PACKAGE_USAGE_STATS`, `QUERY_ALL_PACKAGES`. No network permission.
 - The root module installs the app as a priv-app with a privapp-permissions file for `PACKAGE_USAGE_STATS`.
+
+## 2a. Headset
+
+[Certain] `audio/HeadsetMonitor` registers an `AudioDeviceCallback` while the service runs and turns the device list into a `HeadsetState` through the pure `HeadsetClassifier` (unit-tested). The first callback sets the baseline and emits no connect event. Tapping the tray icon opens `Settings.Panel.ACTION_VOLUME` (API 29+). [Likely] Bluetooth mic detection relies on the SCO input device being listed while HFP is connected; not tested on a device.
 
 ## 3. Fleet
 

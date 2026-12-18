@@ -19,6 +19,7 @@
 - **Pin/Unpin** — in the start menu, tap Pin/Unpin (or long-press an app). Pinned apps appear left
   on the bar, then a divider, then recent apps.
 - **Tray** — battery percentage (⚡ when charging) and the clock, on the right.
+- **Headset** — when a wired, USB or Bluetooth headset is connected, 🎧 appears left of the battery (🎧 mic, in magenta, when the headset has a microphone). Tap it to open Android's volume and output panel (Android 10+) or the volume slider (older Android). [Likely] A Bluetooth headset shows "mic" only while its call profile (HFP) is connected; music-only Bluetooth earbuds show 🎧 alone.
 - **Settings** — "VictorTaskbar settings" at the bottom of the start menu reopens the app.
 - **Stop** — open the app and tap **Stop**, or revoke the overlay permission.
 
