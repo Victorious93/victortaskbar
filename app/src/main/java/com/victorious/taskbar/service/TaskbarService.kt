@@ -24,7 +24,11 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.victorious.taskbar.MainActivity
 import com.victorious.taskbar.Permissions
+import com.victorious.taskbar.audio.ConnectAction
+import com.victorious.taskbar.audio.HeadsetEvent
 import com.victorious.taskbar.audio.HeadsetMonitor
+import com.victorious.taskbar.data.HeadsetPrefs
+import kotlinx.coroutines.flow.first
 import com.victorious.taskbar.data.AppEntry
 import com.victorious.taskbar.data.AppRepository
 import com.victorious.taskbar.data.PinnedAppsStore
@@ -53,6 +57,17 @@ class TaskbarService : LifecycleService(), SavedStateRegistryOwner {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         FleetThemeClient.start(this)
         HeadsetMonitor.start(this)
+        val headsetPrefs = HeadsetPrefs(this)
+        lifecycleScope.launch {
+            HeadsetMonitor.events.collect { e ->
+                if (e !is HeadsetEvent.Connected) return@collect
+                when (val a = headsetPrefs.connectAction.first()) {
+                    ConnectAction.None -> Unit
+                    ConnectAction.StartMenu -> searchRequest.value = ""
+                    is ConnectAction.OpenApp -> AppRepository(this@TaskbarService).launch(a.packageName)
+                }
+            }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
