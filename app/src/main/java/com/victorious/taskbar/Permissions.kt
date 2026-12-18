@@ -31,4 +31,8 @@ object Permissions {
     }
 
     fun usageSettingsIntent() = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+
+    /** RECORD_AUDIO, used only by push-to-talk while its window is open. */
+    fun hasMicAccess(ctx: Context): Boolean =
+        ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 }

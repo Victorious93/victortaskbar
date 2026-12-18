@@ -30,6 +30,8 @@ import com.victorious.taskbar.theme.ThemeSource
 
 class MainActivity : ComponentActivity() {
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    private var micOk by mutableStateOf(false)
+    private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { micOk = it }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,6 +50,7 @@ class MainActivity : ComponentActivity() {
                     FleetThemeClient.refresh(this@MainActivity)
                     overlayOk = Permissions.canDrawOverlays(this@MainActivity)
                     usageOk = Permissions.hasUsageAccess(this@MainActivity)
+                    micOk = Permissions.hasMicAccess(this@MainActivity)
                 }
             }
             owner.lifecycle.addObserver(obs)
@@ -86,6 +89,16 @@ class MainActivity : ComponentActivity() {
                 granted = usageOk,
                 button = "Open usage access settings",
             ) { startActivity(Permissions.usageSettingsIntent()) }
+            ConsentCard(
+                title = "3. Microphone (optional, for push-to-talk)",
+                body = "Tap 🎙 in the tray, then say \"open\" and an app name, or what to search for. VictorTaskbar " +
+                    "listens only while that small window is open, never in the background, and uses your headset's " +
+                    "microphone when one is connected. Your phone's speech recognizer (often Google) turns speech " +
+                    "into text and may send audio to its servers. No recordings are kept. Skip it and everything " +
+                    "else works the same.",
+                granted = micOk,
+                button = "Allow microphone",
+            ) { micPermission.launch(Manifest.permission.RECORD_AUDIO) }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(enabled = overlayOk, onClick = {
                     if (Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)

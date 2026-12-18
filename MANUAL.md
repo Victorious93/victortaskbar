@@ -20,6 +20,7 @@
   on the bar, then a divider, then recent apps.
 - **Tray** — battery percentage (⚡ when charging) and the clock, on the right.
 - **Headset** — when a wired, USB or Bluetooth headset is connected, 🎧 appears left of the battery (🎧 mic, in magenta, when the headset has a microphone). Tap it to open Android's volume and output panel (Android 10+) or the volume slider (older Android). [Likely] A Bluetooth headset shows "mic" only while its call profile (HFP) is connected; music-only Bluetooth earbuds show 🎧 alone.
+- **Push-to-talk (🎙)** — tap it, then speak. "Open Spotify", "launch camera" or "go to YouTube Music" opens the best-matching app. Anything else (or "search for notes") opens the start menu filtered by what you said. The first time, a consent screen explains the microphone use before Android asks. It listens only while that small window is open and uses the headset mic when one is connected: Android 12+ through the communication-device route, older Android through Bluetooth SCO; a wired headset mic is already the default input. [Likely] Speech is turned into text by the phone's speech recognizer (often Google), which may need a network connection. [Guessing] Some Bluetooth headsets need a moment to open the mic, so the app waits 0.7 s before listening on Bluetooth.
 - **Settings** — "VictorTaskbar settings" at the bottom of the start menu reopens the app.
 - **Stop** — open the app and tap **Stop**, or revoke the overlay permission.
 

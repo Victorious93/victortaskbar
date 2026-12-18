@@ -70,6 +70,22 @@ object HeadsetClassifier {
         else -> null
     }
 
+    private val COMM_PREFERENCE = listOf(
+        AudioDeviceInfo.TYPE_WIRED_HEADSET,
+        AudioDeviceInfo.TYPE_USB_HEADSET,
+        AudioDeviceInfo.TYPE_BLE_HEADSET,
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+    )
+
+    /** Index of the headset to use as the communication device (mic route), or null to keep the default. */
+    fun pickCommunicationDevice(devices: List<AudioDev>): Int? {
+        for (type in COMM_PREFERENCE) {
+            val i = devices.indexOfFirst { it.type == type }
+            if (i >= 0) return i
+        }
+        return null
+    }
+
     /** Short tray text, e.g. "🎧 mic". */
     fun trayLabel(state: HeadsetState): String = when {
         !state.connected -> ""

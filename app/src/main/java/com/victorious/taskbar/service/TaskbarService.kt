@@ -33,6 +33,7 @@ import com.victorious.taskbar.ui.TaskbarBar
 import com.victorious.taskbar.theme.FleetThemeClient
 import com.victorious.taskbar.theme.TaskbarTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 /** Foreground service that draws the bottom taskbar as a system overlay. */
@@ -43,6 +44,8 @@ class TaskbarService : LifecycleService(), SavedStateRegistryOwner {
 
     private lateinit var wm: WindowManager
     private var view: ComposeView? = null
+    /** Query sent by push-to-talk; the overlay opens the start menu with it, then clears it. */
+    private val searchRequest = MutableStateFlow<String?>(null)
 
     override fun onCreate() {
         savedStateController.performRestore(null)
@@ -58,6 +61,7 @@ class TaskbarService : LifecycleService(), SavedStateRegistryOwner {
             stopSelf(); return START_NOT_STICKY
         }
         startInForeground()
+        if (intent?.action == ACTION_SEARCH) searchRequest.value = intent.getStringExtra(EXTRA_QUERY).orEmpty()
         if (view == null) addOverlay()
         return START_STICKY
     }
@@ -99,6 +103,14 @@ class TaskbarService : LifecycleService(), SavedStateRegistryOwner {
         }
         v.setContent { TaskbarTheme {
             var menuOpen by remember { mutableStateOf(false) }
+            var startQuery by remember { mutableStateOf("") }
+            val request by searchRequest.collectAsState()
+            LaunchedEffect(request) {
+                val q = request ?: return@LaunchedEffect
+                startQuery = q
+                menuOpen = true
+                searchRequest.value = null
+            }
             var allApps by remember { mutableStateOf<List<AppEntry>>(emptyList()) }
             var recent by remember { mutableStateOf<List<AppEntry>>(emptyList()) }
             val pinnedPkgs by store.pinned.collectAsState(initial = emptyList())
@@ -107,6 +119,7 @@ class TaskbarService : LifecycleService(), SavedStateRegistryOwner {
                 while (true) { recent = repo.recentApps(); delay(10_000) }
             }
             LaunchedEffect(menuOpen) {
+                if (!menuOpen) startQuery = ""
                 if (menuOpen && allApps.isEmpty()) allApps = repo.launchableApps()
                 // Start menu needs focus for the search field; the bar alone must not steal it.
                 wm.updateViewLayout(v, overlayParams(focusable = menuOpen))
@@ -115,6 +128,7 @@ class TaskbarService : LifecycleService(), SavedStateRegistryOwner {
             Column {
                 if (menuOpen) StartMenu(
                     apps = allApps,
+                    initialQuery = startQuery,
                     pinned = pinnedPkgs.toSet(),
                     onLaunch = launch,
                     onTogglePin = { pkg ->
@@ -142,6 +156,8 @@ class TaskbarService : LifecycleService(), SavedStateRegistryOwner {
     companion object {
         const val CHANNEL = "taskbar"
         const val ACTION_STOP = "com.victorious.taskbar.STOP"
+        const val ACTION_SEARCH = "com.victorious.taskbar.SEARCH"
+        const val EXTRA_QUERY = "query"
         fun start(ctx: Context) =
             androidx.core.content.ContextCompat.startForegroundService(ctx, Intent(ctx, TaskbarService::class.java))
         fun stop(ctx: Context) = ctx.stopService(Intent(ctx, TaskbarService::class.java))

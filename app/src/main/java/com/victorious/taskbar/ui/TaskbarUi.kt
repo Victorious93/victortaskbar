@@ -32,6 +32,7 @@ import com.victorious.taskbar.audio.AudioPanel
 import com.victorious.taskbar.audio.HeadsetClassifier
 import com.victorious.taskbar.audio.HeadsetMonitor
 import com.victorious.taskbar.data.AppEntry
+import com.victorious.taskbar.voice.VoiceActivity
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -97,6 +98,17 @@ fun Tray() {
     }
     // TODO(phase 3): quick toggles + notification icons go here.
     Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "🎙",
+            color = OnBar,
+            fontSize = 16.sp,
+            modifier = Modifier
+                .clickable(onClickLabel = "Push-to-talk") {
+                    ctx.startActivity(Intent(ctx, VoiceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+                .semantics { contentDescription = "Push-to-talk" }
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+        )
         HeadsetIndicator()
         Text(battery, color = NeonCyan, fontSize = 13.sp)
         Spacer(Modifier.width(10.dp))
@@ -140,12 +152,13 @@ private fun batteryText(ctx: Context): String {
 @Composable
 fun StartMenu(
     apps: List<AppEntry>,
+    initialQuery: String = "",
     pinned: Set<String>,
     onLaunch: (String) -> Unit,
     onTogglePin: (String) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    var query by remember { mutableStateOf("") }
+    var query by remember(initialQuery) { mutableStateOf(initialQuery) }
     val filtered = remember(query, apps) {
         if (query.isBlank()) apps else apps.filter { it.label.contains(query, ignoreCase = true) }
     }
