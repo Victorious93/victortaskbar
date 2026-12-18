@@ -23,9 +23,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
+import com.victorious.taskbar.audio.AudioPanel
+import com.victorious.taskbar.audio.HeadsetClassifier
+import com.victorious.taskbar.audio.HeadsetMonitor
 import com.victorious.taskbar.data.AppEntry
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
@@ -92,10 +97,33 @@ fun Tray() {
     }
     // TODO(phase 3): quick toggles + notification icons go here.
     Row(verticalAlignment = Alignment.CenterVertically) {
+        HeadsetIndicator()
         Text(battery, color = NeonCyan, fontSize = 13.sp)
         Spacer(Modifier.width(10.dp))
         Text(time, color = OnBar, fontSize = 15.sp)
     }
+}
+
+/**
+ * Shows when a wired, USB or Bluetooth headset is connected, and whether it has a mic.
+ * Tap opens the system volume / output panel. Hidden when no headset is connected.
+ */
+@Composable
+fun HeadsetIndicator() {
+    val ctx = LocalContext.current
+    val state by HeadsetMonitor.state.collectAsState()
+    if (!state.connected) return
+    val what = (state.kind?.label ?: "Headset") + (if (state.hasMic) " headset with mic" else " headphones")
+    Text(
+        HeadsetClassifier.trayLabel(state),
+        color = if (state.hasMic) NeonMagenta else OnBar,
+        fontSize = 13.sp,
+        modifier = Modifier
+            .clickable(onClickLabel = "Open volume and output panel") { AudioPanel.open(ctx) }
+            .semantics { contentDescription = what + if (state.name.isNotBlank()) ": ${state.name}" else "" }
+            .padding(horizontal = 6.dp, vertical = 4.dp),
+    )
+    Spacer(Modifier.width(4.dp))
 }
 
 private fun batteryText(ctx: Context): String {

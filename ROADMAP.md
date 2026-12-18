@@ -16,6 +16,12 @@ See ARCHITECTURE.md for the current shape. Victorious Framework.
 - [x] Tray: clock + battery
 - [x] CI building a debug APK
 
+## Headset (2026-12-17)
+- [x] Tray headset indicator (wired / USB / Bluetooth, mic or not), tap for the volume and output panel
+- [ ] Push-to-talk mic button: voice "open <app>" and start-menu search through the headset mic
+- [ ] Optional action when a headset connects (open the start menu or an app)
+- [ ] Verify on a device with wired, USB-C and Bluetooth headsets
+
 ## Phase 2 — Windowing
 - [ ] Freeform window launch (`ActivityOptions.setLaunchBounds`) — stub in `stubs/FutureFeatures.kt`
 - [ ] Split-screen launch (`FLAG_ACTIVITY_LAUNCH_ADJACENT`)
