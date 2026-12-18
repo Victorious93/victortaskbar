@@ -15,7 +15,7 @@ object VoiceCommands {
 
     fun parse(text: String): VoiceIntent? {
         val t = text.trim().lowercase().replace(Regex("\\s+"), " ").trimEnd('.', '!', '?')
-        if (t.isBlank()) return null
+        if (t.isBlank() || t in OPEN_VERBS || t in SEARCH_VERBS) return null
         OPEN_VERBS.firstOrNull { t.startsWith("$it ") }?.let { verb ->
             val rest = t.removePrefix(verb).trim().removePrefix("the ").removeSuffix(" app").trim()
             return if (rest.isBlank()) null else VoiceIntent.Open(rest)
