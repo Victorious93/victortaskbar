@@ -19,7 +19,19 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.victorious.taskbar.audio.ConnectAction
+import com.victorious.taskbar.data.AppEntry
+import com.victorious.taskbar.data.AppRepository
+import com.victorious.taskbar.data.HeadsetPrefs
 import com.victorious.taskbar.service.TaskbarService
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.victorious.taskbar.ui.NeonCyan
 import com.victorious.taskbar.ui.NeonMagenta
 import com.victorious.taskbar.ui.Muted
@@ -99,6 +111,7 @@ class MainActivity : ComponentActivity() {
                 granted = micOk,
                 button = "Allow microphone",
             ) { micPermission.launch(Manifest.permission.RECORD_AUDIO) }
+            HeadsetConnectCard()
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(enabled = overlayOk, onClick = {
                     if (Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -110,6 +123,74 @@ class MainActivity : ComponentActivity() {
                 "Tip: open the start menu (◎) to search apps. Tap Pin/Unpin or long-press an app to change pinned apps.",
                 color = Muted,
             )
+        }
+    }
+
+    /** "When a headset connects": nothing (default), open the start menu, or open one app. */
+    @Composable
+    private fun HeadsetConnectCard() {
+        val prefs = remember { HeadsetPrefs(this) }
+        val action by prefs.connectAction.collectAsState(initial = ConnectAction.None)
+        var picking by remember { mutableStateOf(false) }
+        var apps by remember { mutableStateOf<List<AppEntry>>(emptyList()) }
+        fun save(a: ConnectAction) { lifecycleScope.launch { prefs.setConnectAction(a) } }
+        LaunchedEffect(action) {
+            if (action is ConnectAction.OpenApp && apps.isEmpty()) {
+                apps = withContext(Dispatchers.Default) { AppRepository(this@MainActivity).launchableApps() }
+            }
+        }
+        val appLabel = (action as? ConnectAction.OpenApp)?.let { a ->
+            apps.firstOrNull { it.packageName == a.packageName }?.label ?: a.packageName
+        }
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("When a headset connects", color = OnBar, fontSize = 18.sp)
+                Text(
+                    "Runs only while the taskbar is running. A headset that is already plugged in when the " +
+                        "taskbar starts does not count.",
+                    color = Muted,
+                )
+                Option("Do nothing", action == ConnectAction.None) { save(ConnectAction.None) }
+                Option("Open the start menu", action == ConnectAction.StartMenu) { save(ConnectAction.StartMenu) }
+                Option(
+                    if (appLabel != null) "Open $appLabel" else "Open an app…",
+                    action is ConnectAction.OpenApp,
+                ) { picking = true }
+            }
+        }
+        if (picking) {
+            LaunchedEffect(Unit) {
+                if (apps.isEmpty()) apps = withContext(Dispatchers.Default) { AppRepository(this@MainActivity).launchableApps() }
+            }
+            AlertDialog(
+                onDismissRequest = { picking = false },
+                confirmButton = { TextButton(onClick = { picking = false }) { Text("Cancel") } },
+                title = { Text("Open which app?") },
+                text = {
+                    LazyColumn(Modifier.heightIn(max = 400.dp)) {
+                        items(apps, key = { it.packageName }) { app ->
+                            Text(
+                                app.label,
+                                color = OnBar,
+                                modifier = Modifier.fillMaxWidth()
+                                    .clickable { save(ConnectAction.OpenApp(app.packageName)); picking = false }
+                                    .padding(vertical = 10.dp),
+                            )
+                        }
+                    }
+                },
+            )
+        }
+    }
+
+    @Composable
+    private fun Option(label: String, selected: Boolean, onClick: () -> Unit) {
+        Row(
+            Modifier.fillMaxWidth().selectable(selected = selected, onClick = onClick).padding(vertical = 4.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = selected, onClick = onClick)
+            Text(label, color = if (selected) NeonCyan else OnBar)
         }
     }
 

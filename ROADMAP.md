@@ -19,7 +19,7 @@ See ARCHITECTURE.md for the current shape. Victorious Framework.
 ## Headset (2026-12-17)
 - [x] Tray headset indicator (wired / USB / Bluetooth, mic or not), tap for the volume and output panel
 - [x] Push-to-talk mic button: voice "open <app>" and start-menu search through the headset mic
-- [ ] Optional action when a headset connects (open the start menu or an app)
+- [x] Optional action when a headset connects (open the start menu or an app)
 - [ ] Verify on a device with wired, USB-C and Bluetooth headsets
 
 ## Phase 2 — Windowing
