@@ -24,6 +24,7 @@ Works on its own; fleet integration (droidcommand-AI) is optional
 - Recent apps via UsageStatsManager (optional usage-access permission)
 - Tray: clock and battery indicator
 - Headset indicator in the tray: shows 🎧 when a wired, USB or Bluetooth headset is connected (🎧 mic when it has a microphone); tap it for the system volume and output panel. No extra permission.
+- Push-to-talk: tap 🎙 in the tray and say "open Spotify" or what to search for. Uses the headset mic when one is connected. Optional microphone permission with its own consent screen; listens only while its window is open.
 - Consent screens for overlay and usage access before those permissions are requested
 - Read-only FleetThemeClient for VictorLaunch's shared theme, with a built-in neon fallback
 - Kotlin + Jetpack Compose, package `com.victorious.taskbar` (minSdk 24, compileSdk/targetSdk 36)
