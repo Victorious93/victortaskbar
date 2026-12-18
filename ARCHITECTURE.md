@@ -20,7 +20,7 @@ TaskbarService (foreground, specialUse) ── WindowManager overlay ──▶ T
 [Certain] from `app/src/main/AndroidManifest.xml`:
 - `MainActivity` (launcher) and `FleetThemeChangedReceiver` (exported; only refreshes the theme) are the exported components.
 - `TaskbarService` is a `specialUse` foreground service, not exported.
-- Permissions: `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, `PACKAGE_USAGE_STATS`, `QUERY_ALL_PACKAGES`. No network permission.
+- Permissions: `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, `PACKAGE_USAGE_STATS`, `QUERY_ALL_PACKAGES`, `RECORD_AUDIO` (push-to-talk, runtime, optional), `MODIFY_AUDIO_SETTINGS` (mic routing). No network permission.
 - The root module installs the app as a priv-app with a privapp-permissions file for `PACKAGE_USAGE_STATS`.
 
 ## 2a. Headset
