@@ -68,7 +68,7 @@ How-to: [MANUAL.md](MANUAL.md)
 
 ## Victorious fleet
 
-VictorTaskbar is part of the [Victorious Framework](https://victorious-framework.pages.dev), a family of Android and PC tools by Don Victor. **It works standalone; fleet integrations are optional.** Related: [droidcommand-AI](https://github.com/Victorious93/droidcommand-AI), [victorlaunch](https://github.com/Victorious93/victorlaunch), [fleet-fdroid](https://github.com/Victorious93/fleet-fdroid). The roster is in [victorious-fleet](https://github.com/Victorious93/victorious-fleet) and live status is in [fleet-manifest](https://github.com/Victorious93/fleet-manifest).
+VictorTaskbar is part of the [Victorious Framework](https://victorious-framework.pages.dev), a family of Android and PC tools by Victorious. **It works standalone; fleet integrations are optional.** Related: [droidcommand-AI](https://github.com/Victorious93/droidcommand-AI), [victorlaunch](https://github.com/Victorious93/victorlaunch), [fleet-fdroid](https://github.com/Victorious93/fleet-fdroid). The roster is in [victorious-fleet](https://github.com/Victorious93/victorious-fleet) and live status is in [fleet-manifest](https://github.com/Victorious93/fleet-manifest).
 
 Official logo files (unchanged): [assets/logo/victortaskbar-logo.png](assets/logo/victortaskbar-logo.png) and the ring-only icon at [assets/logo/victortaskbar-icon-ring.png](assets/logo/victortaskbar-icon-ring.png).
 
@@ -83,4 +83,4 @@ Issues and pull requests are welcome. Please describe what you changed and why, 
 
 ## License
 
-All rights reserved, Don Victor. See [LICENSE](LICENSE).
+All rights reserved, Victorious. See [LICENSE](LICENSE).
