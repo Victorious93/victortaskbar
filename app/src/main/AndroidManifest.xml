@@ -22,6 +22,8 @@
         </intent>
         <!-- Fleet theme provider (VictorLaunch), read-only -->
         <package android:name="com.victorious.launch" />
+        <!-- Optional user-tapped assistant panel; no broadcast or capability delegation. -->
+        <package android:name="ai.droidcommand.app" />
         <provider android:authorities="com.victorious.launch.theme" />
         <!-- Speech recognizer services, so SpeechRecognizer can bind on Android 11+ -->
         <intent>
