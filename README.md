@@ -19,7 +19,9 @@ Works on its own; fleet integration (droidcommand-AI) is optional
 
 ## Features
 
-- Overlay taskbar along the bottom of the screen, drawn over other apps by a foreground service
+- Compact edge handle by default: tap to expand the bottom dock, long-press for Victor Assistant. The collapsed window is 48dp wide/high and does not take keyboard focus; expanded dock auto-collapses after eight seconds without touching it or after app launch. Optional keep-expanded mode and left/right edge setting.
+- Integrated **Victor Assistant** (`AI` in the dock/start menu) opens DroidCommand-AI's existing local assistant panel. No screen capture, prompt, app list or new permissions; no second AI backend. Missing/incompatible DroidCommand-AI shows a clear message.
+- When VictorLaunch is installed, Home opens its existing HomeActivity and collapses the dock. Existing pinned read-only theme sharing remains; each app works independently. Automatic Home visibility coordination is still planned.
 - Start menu with app search; pin and unpin apps (stored in DataStore)
 - Recent apps via UsageStatsManager (optional usage-access permission)
 - Tray: clock and battery indicator
@@ -74,7 +76,7 @@ Official logo files (unchanged): [assets/logo/victortaskbar-logo.png](assets/log
 
 ### Fleet theme (VictorLaunch)
 
-VictorTaskbar is a **read-only** client of VictorLaunch's fleet theme (spec: victorlaunch `docs/specs/FLEET_THEME.md`). On start it queries `content://com.victorious.launch.theme/current`, observes changes, and applies `palette.*` live to the app and the overlay. It never writes to the provider. If the provider is missing, the signer pin fails, `schemaVersion` is not 1, or the data is bad, it falls back to the built-in neon theme. Until VictorLaunch lists VictorTaskbar in `FleetPins.KNOWN`, the app stays on the built-in theme. Details and the debug certificate fingerprint are in [MANUAL.md](MANUAL.md).
+VictorTaskbar is a **read-only** client of VictorLaunch's fleet theme (spec: victorlaunch `docs/specs/FLEET_THEME.md`). On start it queries `content://com.victorious.launch.theme/current`, observes changes, and applies `palette.*` live to the app and the overlay. It never writes to the provider. If the provider is missing, the signer pin fails, `schemaVersion` is not 1, or the data is bad, it falls back to the built-in neon theme. VictorLaunch currently includes the VictorTaskbar debug pin; an absent, incompatible or differently signed provider falls back to the built-in theme. Physical-device verification remains pending. Details and the debug certificate fingerprint are in [MANUAL.md](MANUAL.md).
 
 
 ## Contributing

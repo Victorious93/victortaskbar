@@ -23,6 +23,8 @@ import com.victorious.taskbar.audio.ConnectAction
 import com.victorious.taskbar.data.AppEntry
 import com.victorious.taskbar.data.AppRepository
 import com.victorious.taskbar.data.HeadsetPrefs
+import com.victorious.taskbar.data.DockPrefs
+import com.victorious.taskbar.service.FleetHandoff
 import com.victorious.taskbar.service.TaskbarService
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
@@ -85,33 +87,6 @@ class MainActivity : ComponentActivity() {
                     if (installMode == InstallMode.PRIVILEGED) " — usage access granted by the system" else "",
                 color = Muted,
             )
-            ConsentCard(
-                title = "1. Display over other apps (required)",
-                body = "VictorTaskbar draws a taskbar at the bottom of your screen on top of other apps. " +
-                    "Android requires you to allow \"Display over other apps\" for that. The taskbar only shows " +
-                    "app icons, the clock and battery; it does not read what is on screen or what you type.",
-                granted = overlayOk,
-                button = "Open overlay settings",
-            ) { startActivity(Permissions.overlaySettingsIntent(this@MainActivity)) }
-            ConsentCard(
-                title = "2. Usage access (optional, for recent apps)",
-                body = "To show your recently used apps, VictorTaskbar asks Android which apps you opened in the " +
-                    "last 24 hours. This stays on your device and is never uploaded. Skip it and the taskbar " +
-                    "shows pinned apps only.",
-                granted = usageOk,
-                button = "Open usage access settings",
-            ) { startActivity(Permissions.usageSettingsIntent()) }
-            ConsentCard(
-                title = "3. Microphone (optional, for push-to-talk)",
-                body = "Tap 🎙 in the tray, then say \"open\" and an app name, or what to search for. VictorTaskbar " +
-                    "listens only while that small window is open, never in the background, and uses your headset's " +
-                    "microphone when one is connected. Your phone's speech recognizer (often Google) turns speech " +
-                    "into text and may send audio to its servers. No recordings are kept. Skip it and everything " +
-                    "else works the same.",
-                granted = micOk,
-                button = "Allow microphone",
-            ) { micPermission.launch(Manifest.permission.RECORD_AUDIO) }
-            HeadsetConnectCard()
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(enabled = overlayOk, onClick = {
                     if (Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -119,10 +94,50 @@ class MainActivity : ComponentActivity() {
                 }) { Text("Start taskbar") }
                 OutlinedButton(onClick = { TaskbarService.stop(this@MainActivity) }) { Text("Stop") }
             }
-            Text(
-                "Tip: open the start menu (◎) to search apps. Tap Pin/Unpin or long-press an app to change pinned apps.",
-                color = Muted,
-            )
+            DockDisplayCard()
+            ConsentCard(
+                title = "Display over other apps (required)",
+                body = "Required for the edge handle and dock. VictorTaskbar does not read your screen or what you type.",
+                granted = overlayOk,
+                button = "Open overlay settings",
+            ) { startActivity(Permissions.overlaySettingsIntent(this@MainActivity)) }
+            ConsentCard(
+                title = "Recent apps (optional)",
+                body = "Shows apps opened in the last 24 hours. This stays on your device. Skip for pinned apps only.",
+                granted = usageOk,
+                button = "Open usage access settings",
+            ) { startActivity(Permissions.usageSettingsIntent()) }
+            ConsentCard(
+                title = "Microphone (optional)",
+                body = "Push-to-talk listens only in its visible window. Your speech recognizer may send audio to its provider; VictorTaskbar does not keep recordings. It is not required for Victor Assistant.",
+                granted = micOk,
+                button = "Allow microphone",
+            ) { micPermission.launch(Manifest.permission.RECORD_AUDIO) }
+            HeadsetConnectCard()
+            Text("Tip: tap the edge handle to expand; long-press it for Victor Assistant. Press ⌄ to collapse the dock at any time.", color = Muted)
+        }
+    }
+
+    @Composable
+    private fun DockDisplayCard() {
+        val prefs = remember { DockPrefs.get(this@MainActivity) }
+        val options by prefs.options.collectAsState()
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Dock display", color = OnBar, fontSize = 20.sp)
+                Text("The compact edge handle keeps the screen free. Expand it when needed; the dock hides after eight seconds or an app launch.", color = Muted)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text("Keep dock expanded", color = OnBar, modifier = Modifier.weight(1f))
+                    Switch(checked = options.keepExpanded, onCheckedChange = prefs::setKeepExpanded)
+                }
+                Text("Handle position", color = Muted)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(selected = options.leftEdge, onClick = { prefs.setLeftEdge(true) }, label = { Text("Left") })
+                    FilterChip(selected = !options.leftEdge, onClick = { prefs.setLeftEdge(false) }, label = { Text("Right") })
+                }
+                Text("Victor Assistant uses DroidCommand-AI's on-device panel. No prompt or screen context is sent automatically.", color = Muted)
+                TextButton(onClick = { FleetHandoff.assistant(this@MainActivity) }) { Text("Open Victor Assistant") }
+            }
         }
     }
 

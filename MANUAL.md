@@ -12,9 +12,12 @@
    VictorTaskbar, then go back.
 3. **Usage access** (optional) — tap **Open usage access settings**, enable VictorTaskbar, go back.
    Without it the taskbar shows pinned apps only.
-4. Tap **Start taskbar**. Allow notifications if asked (Android 13+). The bar appears at the bottom.
+4. Tap **Start taskbar**. Allow notifications if asked (Android 13+). A 48dp handle appears at the selected screen edge by default.
 
 ## Use
+- **Edge handle** — tap to expand the dock; long-press to open Victor Assistant. Tap ⌄ to collapse. Compact mode hides the dock after eight seconds without touching it or after an app launch. Only the small handle stays visible. Choose left/right edge or Keep dock expanded in settings.
+- **AI** — open DroidCommand-AI's local Victor Assistant panel, without sending a prompt or screen context. Choose a question there yourself. If DroidCommand-AI is missing or incompatible, the taskbar shows a message and works independently.
+- **VictorLaunch Home (⌂)** — appears if the HomeActivity is installed. Opens the launcher and collapses the dock. It does not switch the default launcher. Automatic overlay suppression whenever the launcher is foreground is planned, not yet implemented.
 - **◎ button** — opens/closes the start menu. Type to search apps; tap an app to launch it.
 - **Pin/Unpin** — in the start menu, tap Pin/Unpin (or long-press an app). Pinned apps appear left
   on the bar, then a divider, then recent apps.
@@ -23,7 +26,7 @@
 - **Push-to-talk (🎙)** — tap it, then speak. "Open Spotify", "launch camera" or "go to YouTube Music" opens the best-matching app. Anything else (or "search for notes") opens the start menu filtered by what you said. The first time, a consent screen explains the microphone use before Android asks. It listens only while that small window is open and uses the headset mic when one is connected: Android 12+ through the communication-device route, older Android through Bluetooth SCO; a wired headset mic is already the default input. [Likely] Speech is turned into text by the phone's speech recognizer (often Google), which may need a network connection. [Guessing] Some Bluetooth headsets need a moment to open the mic, so the app waits 0.7 s before listening on Bluetooth.
 - **When a headset connects** — in VictorTaskbar settings, pick Do nothing (default), Open the start menu, or Open an app. It runs only while the taskbar is running, and a headset already plugged in when the taskbar starts does not count. [Likely] Opening an app from the background works because the taskbar holds the overlay permission, which Android exempts from its background-launch limits.
 - **Settings** — "VictorTaskbar settings" at the bottom of the start menu reopens the app.
-- **Stop** — open the app and tap **Stop**, or revoke the overlay permission.
+- **Stop** — open the app and tap **Stop**, tap Stop taskbar in its notification, or revoke the overlay permission.
 
 ## Troubleshooting
 - Bar doesn't appear: check the overlay permission is on, then tap Start again.
@@ -38,7 +41,7 @@ VictorTaskbar is a **read-only** client of VictorLaunch's fleet theme (spec: vic
 - Before querying it verifies that the authority resolves to package `com.victorious.launch` **and** that the signer SHA-256 matches the pinned VictorLaunch cert (not just a signature permission).
 - `schemaVersion != 1`, a `SecurityException`, a failed pin, or bad data → built-in neon theme. The app never writes to the provider.
 - `palette.*` applies live to both the app and the overlay taskbar.
-- **Action for Victorious:** VictorLaunch must trust VictorTaskbar (add it to `FleetPins.KNOWN`) before the query will succeed; until then the app shows "built-in". VictorTaskbar debug cert SHA-256: `4F:58:A5:C5:75:93:5E:10:3B:1F:73:C0:7A:D2:E0:0A:FF:64:57:76:27:71:1B:77:96:79:37:D5:FC:3B:C2:92`.
+- **Pin status:** VictorLaunch main includes the VictorTaskbar debug pin. A missing/mismatched provider still falls back; real-device verification pending. VictorTaskbar debug cert SHA-256: `4F:58:A5:C5:75:93:5E:10:3B:1F:73:C0:7A:D2:E0:0A:FF:64:57:76:27:71:1B:77:96:79:37:D5:FC:3B:C2:92`.
 
 ## Optional root module (Magisk / KernelSU / APatch)
 

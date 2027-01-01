@@ -18,7 +18,7 @@ Concrete work an agent can pick up. Re-check the default branch, open pull reque
 - Verify on a device with wired, USB-C and Bluetooth headsets (from `ROADMAP.md`)
 - Freeform window launch (`ActivityOptions.setLaunchBounds`) — stub in `stubs/FutureFeatures.kt` (from `ROADMAP.md`)
 - Split-screen launch (`FLAG_ACTIVITY_LAUNCH_ADJACENT`) (from `ROADMAP.md`)
-- Taskbar position/size/auto-hide settings (from `ROADMAP.md`)
+- Compact edge-handle dock, assistant and VictorLaunch handoff: implemented in source, CI plus physical acceptance pending. Follow VTB-F1–F5 for coordinated Home visibility and nonprivileged keyboard/fullscreen awareness.
 - Quick toggles (Wi-Fi, Bluetooth, brightness, volume) (from `ROADMAP.md`)
 
 ## Fleet rules for coding agents
@@ -39,3 +39,6 @@ Concrete work an agent can pick up. Re-check the default branch, open pull reque
 - Merged, or still open and why
 - What was tested, and what was not tested
 - Claims labeled [Certain], [Likely], or [Guessing]
+
+## Fleet Guide handoff — 2026-12-31
+VictorTaskbar defaults to a small edge handle rather than a persistent full-width bar. Tap to expand; hold for Victor Assistant; collapse or choose a left/right edge and optional keep-expanded mode in settings. If installed, VictorLaunch Home opens through an explicit user-tapped handoff and collapses the overlay; theme sharing remains read-only. DroidCommand owns the assistant, no prompt or screen data is transferred. Automatic launcher visibility and real device tests remain open. Five focused JVM policy tests passed; Android CI pending.
